@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Future Makers Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: #0d1117;
+    color: #fff;
+    min-height: 100vh;
+    padding: 15px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  .container {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  
+  .header {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 2px solid #00d4ff;
+    margin-bottom: 20px;
+  }
+  
+  .header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  
+  .header h1 span {
+    color: #00d4ff;
+  }
+  
+  .header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 5px;
+  }
+  
+  .conn-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 15px;
+  }
+  
+  .conn-status .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff4444;
+    animation: pulse 1.5s infinite;
+  }
+  
+  .conn-status.connected .dot {
+    background: #00ff88;
+    animation: none;
+  }
+  
+  .conn-status.connected {
+    color: #00ff88;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+  }
+  
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 18px 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #00d4ff;
+    opacity: 0.6;
+  }
+  
+  .card.warning::before { background: #ffaa00; }
+  .card.danger::before { background: #ff4444; }
+  .card.critical::before { background: #ff0000; }
+  
+  .card-label {
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  
+  .card-value {
+    font-size: 28px;
+    font-weight: 900;
+    color: #00d4ff;
+    line-height: 1;
+  }
+  
+  .card-unit {
+    font-size: 14px;
+    color: #58a6ff;
+    font-weight: 700;
+  }
+  
+  .card.warning .card-value { color: #ffaa00; }
+  .card.warning .card-unit { color: #ffaa00; }
+  .card.danger .card-value { color: #ff4444; }
+  .card.danger .card-unit { color: #ff4444; }
+  .card.critical .card-value { color: #ff0000; }
+  .card.critical .card-unit { color: #ff0000; }
+  
+  .status-banner {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+    display: none;
+  }
+  
+  .status-banner.show {
+    display: block;
+    animation: slideDown 0.5s ease;
+  }
+  
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .status-text {
+    font-size: 20px;
+    font-weight: 900;
+    padding: 10px;
+    border-radius: 10px;
+  }
+  
+  .status-safe { color: #00ff88; background: rgba(0,255,136,0.1); border: 1px solid #00ff88; }
+  .status-warn { color: #ffaa00; background: rgba(255,170,0,0.1); border: 1px solid #ffaa00; }
+  .status-crash { color: #ff4444; background: rgba(255,68,68,0.1); border: 1px solid #ff4444; }
+  .status-tilt { color: #ff0000; background: rgba(255,0,0,0.1); border: 1px solid #ff0000; animation: blink 0.5s infinite; }
+  .status-accident { color: #ff0000; background: rgba(255,0,0,0.15); border: 2px solid #ff0000; animation: blink 0.2s infinite; }
+  
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  
+  .emergency-section {
+    margin-bottom: 20px;
+    display: none;
+  }
+  
+  .emergency-section.show {
+    display: block;
+  }
+  
+  .emergency-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    border: 2px solid;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .emergency-btn:active {
+    transform: scale(0.97);
+  }
+  
+  .btn-police {
+    background: rgba(26, 82, 118, 0.15);
+    border-color: #1a5276;
+    color: #5dade2;
+  }
+  
+  .btn-police:hover {
+    background: rgba(26, 82, 118, 0.3);
+    box-shadow: 0 0 20px rgba(26, 82, 118, 0.4);
+  }
+  
+  .btn-ambulance {
+    background: rgba(146, 43, 33, 0.15);
+    border-color: #922b21;
+    color: #ec7063;
+  }
+  
+  .btn-ambulance:hover {
+    background: rgba(146, 43, 33, 0.3);
+    box-shadow: 0 0 20px rgba(146, 43, 33, 0.4);
+  }
+  
+  .btn-fire {
+    background: rgba(211, 84, 0, 0.15);
+    border-color: #d35400;
+    color: #f39c12;
+  }
+  
+  .btn-fire:hover {
+    background: rgba(211, 84, 0, 0.3);
+    box-shadow: 0 0 20px rgba(211, 84, 0, 0.4);
+  }
+  
+  .btn-icon {
+    font-size: 20px;
+  }
+  
+  .map-section {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .map-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #8b949e;
+    margin-bottom: 12px;
+  }
+  
+  .map-container {
+    width: 100%;
+    height: 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #30363d;
+    background: #0d1117;
+  }
+  
+  .map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  
+  .map-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .route-section {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .route-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #8b949e;
+    margin-bottom: 12px;
+  }
+  
+  .route-list {
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 12px;
+  }
+  
+  .route-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid #21262d;
+    color: #8b949e;
+  }
+  
+  .route-item:last-child {
+    border-bottom: none;
+  }
+  
+  .route-item i {
+    color: #00d4ff;
+    font-size: 10px;
+  }
+  
+  .route-item.active {
+    color: #00ff88;
+    background: rgba(0,255,136,0.05);
+    border-radius: 8px;
+  }
+  
+  .route-item.active i {
+    color: #00ff88;
+  }
+  
+  .settings-section {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .settings-header {
+    font-size: 14px;
+    font-weight: 700;
+    color: #8b949e;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .input-group {
+    margin-bottom: 12px;
+  }
+  
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 5px;
+  }
+  
+  .input-group input {
+    width: 100%;
+    padding: 10px 12px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  
+  .input-group input:focus {
+    border-color: #00d4ff;
+  }
+  
+  .btn-save {
+    width: 100%;
+    padding: 12px;
+    background: #00d4ff;
+    color: #0d1117;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .btn-save:hover {
+    background: #58a6ff;
+    transform: translateY(-2px);
+  }
+  
+  .footer {
+    text-align: center;
+    padding: 15px;
+    color: #666;
+    font-size: 11px;
+  }
+  
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #0d1117;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 3px;
+  }
+  
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <div class="header">
+    <h1>FUTURE MAKERS <span>DASHBOARD</span> 🚀</h1>
+    <p>نظام المراقبة والاستجابة الذكي - جامعة بدرج العرب التكنولوجية</p>
+  </div>
+  
+  <div class="conn-status" id="connStatus">
+    <div class="dot"></div>
+    <span id="connText">جاري الاتصال بالسيارة...</span>
+  </div>
+  
+  <div class="cards-grid">
+    <div class="card" id="cardForce">
+      <div class="card-label">قوة التصادم</div>
+      <div class="card-value"><span class="card-unit">G</span> <span id="force">0.00</span></div>
+    </div>
+    <div class="card" id="cardDist">
+      <div class="card-label">المسافة</div>
+      <div class="card-value"><span class="card-unit">m</span> <span id="dist">0.00</span></div>
+    </div>
+    <div class="card" id="cardAngY">
+      <div class="card-label">زاوية Y</div>
+      <div class="card-value"><span id="angY">0.0</span><span class="card-unit">°</span></div>
+    </div>
+    <div class="card" id="cardAngX">
+      <div class="card-label">زاوية X</div>
+      <div class="card-value"><span id="angX">0.0</span><span class="card-unit">°</span></div>
+    </div>
+  </div>
+  
+  <div class="status-banner" id="statusBanner">
+    <div class="status-text status-safe" id="statusText">✅ السيارة آمنة</div>
+  </div>
+  
+  <div class="emergency-section" id="emergencySection">
+    <a class="emergency-btn btn-police" id="btnPolice" href="#" target="_blank">
+      <span class="btn-icon">👮</span>
+      <span>إبلاغ الشرطة</span>
+    </a>
+    <a class="emergency-btn btn-ambulance" id="btnAmbulance" href="#" target="_blank">
+      <span class="btn-icon">🚑</span>
+      <span>طلب إسعاف</span>
+    </a>
+    <a class="emergency-btn btn-fire" id="btnFire" href="#" target="_blank">
+      <span class="btn-icon">🚒</span>
+      <span>إبلاغ المطافي</span>
+    </a>
+  </div>
+  
+  <div class="map-section" id="mapSection">
+    <div class="map-header">📍 موقع الحادث المباشر</div>
+    <div class="map-container" id="mapContainer">
+      <div class="map-fallback">🗺️ في انتظار بيانات GPS...</div>
+    </div>
+  </div>
+  
+  <div class="route-section">
+    <div class="route-header">🛣️ خط سير السيارة</div>
+    <div class="route-list" id="routeList">
+      <div class="route-item">📍 لا توجد بيانات مسار بعد</div>
+    </div>
+  </div>
+  
+  <div class="settings-section">
+    <div class="settings-header">⚙️ إعدادات الاتصال</div>
+    <div class="input-group">
+      <label>IP عنوان الـ ESP32</label>
+      <input type="text" id="espIP" value="192.168.1.100" placeholder="مثال: 192.168.1.100">
+    </div>
+    <div class="input-group">
+      <label>رقم الشرطة (واتساب)</label>
+      <input type="text" id="policeNum" value="+20123456789" placeholder="+20xxxxxxxxxx">
+    </div>
+    <div class="input-group">
+      <label>رقم الإسعاف (واتساب)</label>
+      <input type="text" id="ambulanceNum" value="+20111111111" placeholder="+20xxxxxxxxxx">
+    </div>
+    <div class="input-group">
+      <label>رقم المطافي (واتساب)</label>
+      <input type="text" id="fireNum" value="+20222222222" placeholder="+20xxxxxxxxxx">
+    </div>
+    <button class="btn-save" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+  </div>
+  
+  <div class="footer">
+    <p>Future Makers © 2026 | نظام المراقبة الذكي</p>
+    <p id="lastUpdate">آخر تحديث: --</p>
+  </div>
+  
+</div>
+
+<script>
+let config = {
+  espIP: localStorage.getItem('espIP') || '192.168.1.100',
+  policeNum: localStorage.getItem('policeNum') || '+20123456789',
+  ambulanceNum: localStorage.getItem('ambulanceNum') || '+20111111111',
+  fireNum: localStorage.getItem('fireNum') || '+20222222222'
+};
+
+let routeHistory = [];
+
+function loadSettings() {
+  document.getElementById('espIP').value = config.espIP;
+  document.getElementById('policeNum').value = config.policeNum;
+  document.getElementById('ambulanceNum').value = config.ambulanceNum;
+  document.getElementById('fireNum').value = config.fireNum;
+}
+
+function saveSettings() {
+  config.espIP = document.getElementById('espIP').value.trim();
+  config.policeNum = document.getElementById('policeNum').value.trim();
+  config.ambulanceNum = document.getElementById('ambulanceNum').value.trim();
+  config.fireNum = document.getElementById('fireNum').value.trim();
+  
+  localStorage.setItem('espIP', config.espIP);
+  localStorage.setItem('policeNum', config.policeNum);
+  localStorage.setItem('ambulanceNum', config.ambulanceNum);
+  localStorage.setItem('fireNum', config.fireNum);
+  
+  alert('✅ تم حفظ الإعدادات بنجاح!');
+  location.reload();
+}
+
+async function fetchData() {
+  try {
+    const response = await fetch(`http://${config.espIP}/data`, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' }
+    });
+    
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    
+    const data = await response.json();
+    updateUI(data);
+    updateConnection(true);
+    
+  } catch (err) {
+    console.error('Fetch error:', err);
+    updateConnection(false);
+  }
+}
+
+function updateUI(data) {
+  document.getElementById('force').textContent = (data.force || 0).toFixed(2);
+  document.getElementById('dist').textContent = (data.dist || 0).toFixed(2);
+  document.getElementById('angX').textContent = (data.angX || 0).toFixed(1);
+  document.getElementById('angY').textContent = (data.angY || 0).toFixed(1);
+  
+  const status = data.status || 'SAFE';
+  updateStatus(status);
+  updateCardColors(status, data);
+  
+  if (data.lat && data.lng && data.lat !== 0) {
+    updateMap(data.lat, data.lng, status);
+    addRoutePoint(data.lat, data.lng, status);
+    if (status === 'ACCIDENT DETECTED') {
+      updateEmergencyButtons(data.lat, data.lng);
+    }
+  }
+  
+  document.getElementById('lastUpdate').textContent = 
+    'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG');
+}
+
+function updateStatus(status) {
+  const banner = document.getElementById('statusBanner');
+  const text = document.getElementById('statusText');
+  const emergency = document.getElementById('emergencySection');
+  
+  const statusMap = {
+    'SAFE': { class: 'status-safe', text: '✅ السيارة آمنة', show: false },
+    'WARNING': { class: 'status-warn', text: '⚠️ تحذير: اصطدام محتمل', show: false },
+    'CRASH DETECTED': { class: 'status-crash', text: '💥 تم اكتشاف اصطدام!', show: true },
+    'TILT DETECTED': { class: 'status-tilt', text: '📐 تم اكتشاف انقلاب!', show: true },
+    'ACCIDENT DETECTED': { class: 'status-accident', text: '🚨 حادث مؤكد! إبلاغ الطوارئ', show: true }
+  };
+  
+  const s = statusMap[status] || statusMap['SAFE'];
+  
+  text.className = 'status-text ' + s.class;
+  text.textContent = s.text;
+  banner.classList.add('show');
+  
+  if (s.show) {
+    emergency.classList.add('show');
+    banner.style.display = 'block';
+  } else {
+    emergency.classList.remove('show');
+  }
+}
+
+function updateCardColors(status, data) {
+  const cards = {
+    cardForce: document.getElementById('cardForce'),
+    cardDist: document.getElementById('cardDist'),
+    cardAngX: document.getElementById('cardAngX'),
+    cardAngY: document.getElementById('cardAngY')
+  };
+  
+  Object.values(cards).forEach(c => c.className = 'card');
+  
+  if (status === 'ACCIDENT DETECTED') {
+    Object.values(cards).forEach(c => c.classList.add('critical'));
+  } else if (status === 'CRASH DETECTED' || status === 'TILT DETECTED') {
+    Object.values(cards).forEach(c => c.classList.add('danger'));
+  } else if (status === 'WARNING') {
+    Object.values(cards).forEach(c => c.classList.add('warning'));
+  }
+  
+  if (data.force > 1.5) cards.cardForce.classList.add('critical');
+  else if (data.force > 1.2) cards.cardForce.classList.add('danger');
+}
+
+function updateMap(lat, lng, status) {
+  const container = document.getElementById('mapContainer');
+  const mapUrl = `https://www.google.com/maps?q=${lat},${lng}&z=18&output=embed`;
+  container.innerHTML = `<iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe>`;
+}
+
+function addRoutePoint(lat, lng, status) {
+  const timeStr = new Date().toLocaleTimeString('ar-EG', { 
+    hour: '2-digit', minute: '2-digit', second: '2-digit' 
+  });
+  
+  routeHistory.push({ lat, lng, time: timeStr, status });
+  if (routeHistory.length > 20) routeHistory.shift();
+  
+  const list = document.getElementById('routeList');
+  list.innerHTML = routeHistory.slice().reverse().map((p, i) => `
+    <div class="route-item ${p.status === 'ACCIDENT DETECTED' ? 'active' : ''}">
+      📍 ${p.time} - <b>${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}</b>
+      ${p.status !== 'SAFE' ? ` <span style="color:#ff4444">${p.status}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+function updateEmergencyButtons(lat, lng) {
+  if (!lat || !lng || lat === 0) return;
+  
+  const msg = encodeURIComponent(
+    `🚨 *حادث مروري مؤكد!* 🚨\n\n` +
+    `📍 *الموقع:* https://maps.google.com/?q=${lat},${lng}\n` +
+    `⏰ *الوقت:* ${new Date().toLocaleString('ar-EG')}\n\n` +
+    `يرجى الإرسال الفوري!`
+  );
+  
+  document.getElementById('btnPolice').href = `https://wa.me/${config.policeNum}?text=${msg}`;
+  document.getElementById('btnAmbulance').href = `https://wa.me/${config.ambulanceNum}?text=${msg}`;
+  document.getElementById('btnFire').href = `https://wa.me/${config.fireNum}?text=${msg}`;
+}
+
+function updateConnection(connected) {
+  const status = document.getElementById('connStatus');
+  const text = document.getElementById('connText');
+  
+  if (connected) {
+    status.classList.add('connected');
+    text.textContent = '✅ متصل بالسيارة';
+  } else {
+    status.classList.remove('connected');
+    text.textContent = '❌ غير متصل - تأكد من IP الـ ESP32';
+  }
+}
+
+loadSettings();
+fetchData();
+setInterval(fetchData, 1000);
+</script>
+
+</body>
+</html>
